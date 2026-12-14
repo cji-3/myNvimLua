@@ -517,6 +517,7 @@ return {
         { "<leader>w", group = "視窗管理" },
         { "<leader>h", group = "Git 修改預覽" },
         { "<leader>t", group = "翻譯/終端機" },
+        { "<leader>a", group = "產生 compile_flags" },
       })
     end,
   },

@@ -28,6 +28,7 @@ vim.filetype.add({
 })
 
 require("config.editor")
+require("config.compile_flags")
 
 -- 套件規格與外觀設定。
 require("lazy").setup(require("config.plugins"))

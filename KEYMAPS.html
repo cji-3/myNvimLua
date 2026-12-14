@@ -258,6 +258,7 @@
       <a href="#editing">文字操作</a>
       <a href="#translation">翻譯</a>
       <a href="#terminal">終端機</a>
+      <a href="#compile-flags">產生 compile_flags</a>
       <a href="#setup">設定與檢查</a>
       <a href="#features">主要功能</a>
       <a href="#config-files">設定檔位置</a>
@@ -288,6 +289,7 @@
         <a class="quick-card" href="#terminal"><code>&lt;Space&gt;c</code><span>在下方開啟終端機</span></a>
         <a class="quick-card" href="#terminal"><code>&lt;C-g&gt;</code><span>離開終端機並保留程序</span></a>
         <a class="quick-card" href="#files"><code>&lt;Space&gt;wc</code><span>安全關閉檔案或終端機</span></a>
+        <a class="quick-card" href="#compile-flags"><code>&lt;Space&gt;ac</code> / <code>&lt;Space&gt;aa</code> / <code>&lt;Space&gt;ae</code><span>產生 compile_flags.txt（C／Arduino／ESP32）</span></a>
       </div>
     </section>
 
@@ -488,6 +490,20 @@
       <p class="note">終端機文字使用橘色顯示。在終端機輸入 <code>:q</code> 會把文字送給 shell，而不是執行 Neovim 命令。要暫時離開並保留 shell，按 <code>&lt;C-g&gt;</code>；要結束 shell 並關閉終端機，按 <code>&lt;C-q&gt;</code>。也可按 <kbd>Ctrl</kbd>+<kbd>\</kbd>、<kbd>Ctrl</kbd>+<kbd>n</kbd> 離開終端機模式，再執行 <code>:q</code> 關閉視窗；此方式不會結束 shell 程序。</p>
     </section>
 
+    <section id="compile-flags">
+      <h2>產生 compile_flags.txt</h2>
+      <p>給 clangd 讀的編譯參數檔，產生在目前檔案所在資料夾（沒有開啟檔案時用目前工作目錄），已有舊檔會直接覆蓋。產生後會自動重啟 clangd 重新讀取。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>快捷鍵</th><th>模式</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><code>&lt;Space&gt;ac</code></td><td>Normal</td><td>C 專用：只寫入 <code>-std=c99</code></td></tr>
+          <tr><td><code>&lt;Space&gt;aa</code></td><td>Normal</td><td>Arduino 專用（AVR／Uno）：執行 <code>scripts/gen-arduino-flags.ps1</code>，自動抓 Arduino IDE core、variant 與函式庫的 include 路徑</td></tr>
+          <tr><td><code>&lt;Space&gt;ae</code></td><td>Normal</td><td>ESP32 專用：執行 <code>scripts/gen-esp32-flags.ps1</code>，自動抓 ESP32 core、esp32-libs、工具鏈與函式庫的 include 路徑</td></tr>
+        </tbody>
+      </table></div>
+      <p>兩支 ps1 放在 Neovim 設定目錄的 <code>scripts/</code> 資料夾，Neovim 用 <code>stdpath('config')</code> 找得到，不需要另外安裝。使用者名稱與文件資料夾由腳本自動取得，腳本開頭也有變數可手動改。新增函式庫後重新按一次對應快捷鍵即可更新 include 路徑。</p>
+    </section>
+
     <section id="setup">
       <h2>設定與環境檢查</h2>
       <div class="table-wrap"><table>
@@ -520,6 +536,8 @@
         <li><code>lua/config/editor.lua</code>：基本選項、一般快捷鍵、視窗與終端機行為。</li>
         <li><code>lua/config/plugins.lua</code>：插件規格、插件設定與 LSP 快捷鍵。</li>
         <li><code>lua/plugins/</code>：個別插件設定，例如翻譯與 Fugitive 中文標題。</li>
+        <li><code>lua/config/compile_flags.lua</code>：<code>&lt;Space&gt;a</code> 群組，產生 C／Arduino／ESP32 的 <code>compile_flags.txt</code>。</li>
+        <li><code>scripts/</code>：產生 compile_flags 用的 PowerShell 腳本（<code>gen-arduino-flags.ps1</code>、<code>gen-esp32-flags.ps1</code>）。</li>
       </ul>
       <p>快捷鍵或插件功能有變更時，請同步更新 <code>KEYMAPS.md</code> 與本 HTML 指南；按 <code>&lt;Space&gt;h</code> 開啟 Markdown 版，按 <code>&lt;Space&gt;H</code> 開啟互動 HTML 版。</p>
       <a class="back-top" href="#top">回到頁首 ↑</a>

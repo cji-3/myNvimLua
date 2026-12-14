@@ -14,6 +14,7 @@
 - [文字操作與補全](#文字操作與補全)
 - [翻譯](#翻譯)
 - [終端機](#終端機)
+- [產生 compile_flags.txt](#產生-compile_flagstxt)
 - [設定與環境檢查](#設定與環境檢查)
 - [主要功能](#主要功能)
 - [設定檔位置](#設定檔位置)
@@ -30,6 +31,7 @@
 | 重新命名 LSP 符號 | `<Space>lr` |
 | 查看錯誤與警告清單 | `<Space>xx` |
 | 開啟下方終端機 | `<Space>c` |
+| 產生 compile_flags.txt（C／Arduino／ESP32） | `<Space>ac` / `<Space>aa` / `<Space>ae` |
 | 暫時離開終端機但保留程序 | 終端機中按 `<C-g>` |
 | 關閉目前檔案或終端機 | `<Space>wc` |
 
@@ -230,6 +232,18 @@ Comment.nvim 使用預設映射：`gcc` 切換目前行註解；`gc` 加上移�
 
 終端機文字使用橘色顯示。在終端機輸入 `:q` 會把文字送給 shell，而不是執行 Neovim 命令。要暫時離開並保留 shell，按 `<C-g>`；要結束 shell 並關閉終端機，按 `<C-q>`。也可按 `Ctrl+\`、`Ctrl+n` 離開終端機模式，再執行 `:q` 關閉視窗；此方式不會結束 shell 程序。
 
+## 產生 compile_flags.txt
+
+給 clangd 讀的編譯參數檔，產生在目前檔案所在資料夾（沒有開啟檔案時用目前工作目錄），已有舊檔會直接覆蓋。產生後會自動重啟 clangd 重新讀取。
+
+| 快捷鍵 | 模式 | 功能 |
+| --- | --- | --- |
+| `<Space>ac` | Normal | C 專用：只寫入 `-std=c99` |
+| `<Space>aa` | Normal | Arduino 專用（AVR／Uno）：執行 `scripts/gen-arduino-flags.ps1`，自動抓 Arduino IDE core、variant 與函式庫的 include 路徑 |
+| `<Space>ae` | Normal | ESP32 專用：執行 `scripts/gen-esp32-flags.ps1`，自動抓 ESP32 core、esp32-libs、工具鏈與函式庫的 include 路徑 |
+
+兩支 ps1 放在 Neovim 設定目錄的 `scripts/` 資料夾，Neovim 用 `stdpath('config')` 找得到，不需要另外安裝。使用者名稱與文件資料夾由腳本自動取得，腳本開頭也有變數可手動改。新增函式庫後重新按一次對應快捷鍵即可更新 include 路徑。
+
 ## 設定與環境檢查
 
 | 命令／快捷鍵 | 功能 |
@@ -255,5 +269,7 @@ Neovim 啟動後會自動檢查外部依賴；若有缺少，會列出名稱和�
 - `lua/config/editor.lua`：基本選項、一般快捷鍵、視窗與終端機行為。
 - `lua/config/plugins.lua`：插件規格、插件設定與 LSP 快捷鍵。
 - `lua/plugins/`：個別插件設定，例如翻譯與 Fugitive 中文標題。
+- `lua/config/compile_flags.lua`：`<Space>a` 群組，產生 C／Arduino／ESP32 的 `compile_flags.txt`。
+- `scripts/`：產生 compile_flags 用的 PowerShell 腳本（`gen-arduino-flags.ps1`、`gen-esp32-flags.ps1`）。
 
 調整或新增快捷鍵、插件功能時，請同步更新本指南。
