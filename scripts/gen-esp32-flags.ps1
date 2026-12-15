@@ -113,6 +113,10 @@ $lines.Add("-D__ESP32__")
 # IDF headers (esp_cpu.h) fall through to the riscv branch. Define it.
 $lines.Add("-D__XTENSA__")
 $lines.Add("-Wno-vla-cxx-extension")
+# Some IDF headers use XCHAL_* macros without including core-isa.h first
+# (the real compiler predefines them); force-include it for clangd.
+$lines.Add("-include")
+$lines.Add("xtensa/config/core-isa.h")
 foreach ($define in $ExtraDefines) { $lines.Add("-D$define") }
 foreach ($line in $includeLines) { $lines.Add($line) }
 
