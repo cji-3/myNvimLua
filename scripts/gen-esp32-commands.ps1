@@ -142,6 +142,7 @@ Diagnostics:
   Suppress:
     - redefinition_different_typedef
     - attribute_section_invalid_for_target
+    - mismatched_exception_spec
 "@ | Set-Content -LiteralPath (Join-Path $OutputDir ".clangd") -Encoding ASCII
 
 # Remove the hand-made compile_flags.txt so clangd uses the database
