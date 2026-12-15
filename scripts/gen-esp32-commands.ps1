@@ -70,6 +70,31 @@ if (-not (Test-Path -LiteralPath $commands)) {
     exit 1
 }
 
+# arduino-cli only emits an entry for build/sketch/<name>.ino.cpp, so
+# clangd has no compilation command for the .ino file itself
+# (fe_expected_compiler_job). Clone that entry with the .ino path.
+$entries = Get-Content -LiteralPath $commands -Raw | ConvertFrom-Json
+$inoEntry = $entries | Where-Object { $_.file -match '\.ino\.cpp$' } | Select-Object -First 1
+if ($inoEntry) {
+    $inoName = [System.IO.Path]::GetFileNameWithoutExtension($inoEntry.file)
+    $inoPath = Join-Path $OutputDir $inoName
+    if (-not ($entries | Where-Object { $_.file -eq $inoPath })) {
+        $clone = $inoEntry.PSObject.Copy()
+        $clone.file = $inoPath
+        if ($clone.command) {
+            $clone.command = $clone.command.Replace($inoEntry.file, $inoPath)
+        }
+        if ($clone.arguments) {
+            $clone.arguments = @($clone.arguments | ForEach-Object {
+                if ($_ -eq $inoEntry.file) { $inoPath } else { $_ }
+            })
+        }
+        $entries = @($entries) + $clone
+        $entries | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $commands -Encoding ASCII
+        Write-Host "Added clangd entry for $inoName"
+    }
+}
+
 # Remove the hand-made compile_flags.txt so clangd uses the database
 $oldFlags = Join-Path $OutputDir "compile_flags.txt"
 if (Test-Path -LiteralPath $oldFlags) {
