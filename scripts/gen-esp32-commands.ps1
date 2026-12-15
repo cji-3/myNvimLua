@@ -147,6 +147,13 @@ Diagnostics:
     - func_returning_array_function
 "@ | Set-Content -LiteralPath (Join-Path $OutputDir ".clangd") -Encoding ASCII
 
+# Keep only compile_commands.json + .clangd in the sketch folder:
+# move the database out of build\ and delete the build folder.
+$finalCommands = Join-Path $OutputDir "compile_commands.json"
+Move-Item -LiteralPath $commands -Destination $finalCommands -Force
+Remove-Item -LiteralPath $buildDir -Recurse -Force
+$commands = $finalCommands
+
 # Remove the hand-made compile_flags.txt so clangd uses the database
 $oldFlags = Join-Path $OutputDir "compile_flags.txt"
 if (Test-Path -LiteralPath $oldFlags) {

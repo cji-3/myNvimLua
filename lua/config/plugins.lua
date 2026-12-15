@@ -171,7 +171,7 @@ return {
           ["clangd"] = function()
             local gcc_path = vim.fn.exepath("gcc")
             local extra_args = {
-              "--background-index",
+              -- 不開 --background-index：它會在專案目錄建 .cache/clangd
               "--header-insertion=never",
               "--completion-style=detailed",
               -- 不固定 --target：ESP32 的 compile_commands.json 會帶 xtensa
