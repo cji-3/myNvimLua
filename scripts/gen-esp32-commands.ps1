@@ -85,9 +85,12 @@ if ($inoEntry) {
             $clone.command = $clone.command.Replace($inoEntry.file, $inoPath)
         }
         if ($clone.arguments) {
-            $clone.arguments = @($clone.arguments | ForEach-Object {
+            $args2 = @($clone.arguments | ForEach-Object {
                 if ($_ -eq $inoEntry.file) { $inoPath } else { $_ }
             })
+            # clang does not know the .ino extension; force C++ mode,
+            # otherwise it produces no compiler job for the file.
+            $clone.arguments = @($args2[0], "-x", "c++") + $args2[1..($args2.Count - 1)]
         }
         $entries = @($entries) + $clone
         $entries | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $commands -Encoding ASCII
