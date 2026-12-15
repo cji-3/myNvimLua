@@ -499,7 +499,7 @@
         <tbody>
           <tr><td><code>&lt;Space&gt;ac</code></td><td>Normal</td><td>C 專用：只寫入 <code>-std=c99</code></td></tr>
           <tr><td><code>&lt;Space&gt;aa</code></td><td>Normal</td><td>Arduino 專用（AVR／Uno）：執行 <code>scripts/gen-arduino-flags.ps1</code>，自動抓 Arduino IDE core、variant 與函式庫的 include 路徑</td></tr>
-          <tr><td><code>&lt;Space&gt;ae</code></td><td>Normal</td><td>ESP32 專用：執行 <code>scripts/gen-esp32-flags.ps1</code>，自動抓 ESP32 core、esp32-libs、工具鏈與函式庫的 include 路徑</td></tr>
+          <tr><td><code>&lt;Space&gt;ae</code></td><td>Normal</td><td>ESP32 專用：執行 <code>scripts/gen-esp32-commands.ps1</code>，用 arduino-cli 產生 <code>build/compile_commands.json</code>，並刪除舊的 compile_flags.txt</td></tr>
         </tbody>
       </table></div>
       <p>兩支 ps1 放在 Neovim 設定目錄的 <code>scripts/</code> 資料夾，Neovim 用 <code>stdpath('config')</code> 找得到，不需要另外安裝。使用者名稱與文件資料夾由腳本自動取得，腳本開頭也有變數可手動改。新增函式庫後重新按一次對應快捷鍵即可更新 include 路徑。</p>
@@ -539,7 +539,7 @@
         <li><code>lua/config/plugins.lua</code>：插件規格、插件設定與 LSP 快捷鍵。</li>
         <li><code>lua/plugins/</code>：個別插件設定，例如翻譯與 Fugitive 中文標題。</li>
         <li><code>lua/config/compile_flags.lua</code>：<code>&lt;Space&gt;a</code> 群組，產生 C／Arduino／ESP32 的 <code>compile_flags.txt</code>。</li>
-        <li><code>scripts/</code>：產生 compile_flags 用的 PowerShell 腳本（<code>gen-arduino-flags.ps1</code>、<code>gen-esp32-flags.ps1</code>）。</li>
+        <li><code>scripts/</code>：產生 compile_flags／compile_commands 用的 PowerShell 腳本（<code>gen-arduino-flags.ps1</code>、<code>gen-esp32-commands.ps1</code>）。</li>
       </ul>
       <p>快捷鍵或插件功能有變更時，請同步更新 <code>KEYMAPS.md</code> 與本 HTML 指南；按 <code>&lt;Space&gt;h</code> 開啟 Markdown 版，按 <code>&lt;Space&gt;H</code> 開啟互動 HTML 版。</p>
       <a class="back-top" href="#top">回到頁首 ↑</a>

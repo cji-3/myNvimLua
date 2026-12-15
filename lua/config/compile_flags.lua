@@ -2,7 +2,7 @@
 -- 產生 compile_flags.txt 給 clangd 用
 -- <leader>ac：C 專用，只放 -std=c99
 -- <leader>aa：Arduino（AVR / Uno）專用，跑 scripts/gen-arduino-flags.ps1
--- <leader>ae：ESP32 專用，跑 scripts/gen-esp32-flags.ps1
+-- <leader>ae：ESP32 專用，跑 scripts/gen-esp32-commands.ps1（arduino-cli 產生 compile_commands.json）
 -- 產生位置：目前檔案所在資料夾（沒有檔案時用目前工作目錄），直接覆蓋舊檔。
 -- ============================================================================
 
@@ -33,7 +33,8 @@ local function write_c_flags()
   restart_clangd()
 end
 
-local function run_flags_script(script_name, label)
+local function run_flags_script(script_name, label, output_name)
+  output_name = output_name or "compile_flags.txt"
   local script = vim.fn.stdpath("config") .. "/scripts/" .. script_name
   if vim.fn.filereadable(script) == 0 then
     vim.notify("找不到 " .. script .. "，請確認 scripts 資料夾在 Neovim 設定目錄裡", vim.log.levels.ERROR)
@@ -41,7 +42,7 @@ local function run_flags_script(script_name, label)
   end
 
   local dir = target_dir()
-  vim.notify("正在產生 " .. label .. " compile_flags.txt……", vim.log.levels.INFO)
+  vim.notify("正在產生 " .. label .. " " .. output_name .. "……", vim.log.levels.INFO)
   vim.fn.jobstart({
     "powershell",
     "-NoProfile",
@@ -54,10 +55,10 @@ local function run_flags_script(script_name, label)
     on_exit = function(_, code)
       vim.schedule(function()
         if code == 0 then
-          vim.notify("已產生 " .. label .. " compile_flags.txt：" .. dir .. "/compile_flags.txt", vim.log.levels.INFO)
+          vim.notify("已產生 " .. label .. " " .. output_name .. "：" .. dir .. "/" .. output_name, vim.log.levels.INFO)
           restart_clangd()
         else
-          vim.notify(label .. " compile_flags.txt 產生失敗（exit code " .. code .. "），請手動跑 " .. script_name .. " 看錯誤", vim.log.levels.ERROR)
+          vim.notify(label .. " " .. output_name .. " 產生失敗（exit code " .. code .. "），請手動跑 " .. script_name .. " 看錯誤", vim.log.levels.ERROR)
         end
       end)
     end,
@@ -69,5 +70,5 @@ vim.keymap.set("n", "<leader>aa", function()
   run_flags_script("gen-arduino-flags.ps1", "Arduino")
 end, { desc = "產生 Arduino 專用 compile_flags.txt" })
 vim.keymap.set("n", "<leader>ae", function()
-  run_flags_script("gen-esp32-flags.ps1", "ESP32")
-end, { desc = "產生 ESP32 專用 compile_flags.txt" })
+  run_flags_script("gen-esp32-commands.ps1", "ESP32", "build/compile_commands.json")
+end, { desc = "產生 ESP32 compile_commands.json（arduino-cli）" })

@@ -1,0 +1,82 @@
+# gen-esp32-commands.ps1
+# Generate compile_commands.json for an ESP32 Arduino sketch using
+# arduino-cli, so clangd gets the exact compiler flags (no hand-made
+# compile_flags.txt approximations).
+#
+# Usage:
+#   .\gen-esp32-commands.ps1 -OutputDir "C:\path\to\sketch"
+#
+# Requires arduino-cli in PATH:
+#   winget install ArduinoSA.CLI
+
+param(
+    [string]$OutputDir = (Get-Location).Path
+)
+
+# ===== Configurable variables (empty = auto-detect) =====
+$UserName = ""        # e.g. "cji"; empty = $env:USERNAME
+$ArduinoUserDir = ""  # folder containing libraries\; empty = auto-detect
+$Fqbn = "esp32:esp32:esp32:PartitionScheme=huge_app"
+# ========================================================
+
+if (-not $UserName) { $UserName = $env:USERNAME }
+$Arduino15 = "C:\Users\$UserName\AppData\Local\Arduino15"
+
+if (-not (Get-Command arduino-cli -ErrorAction SilentlyContinue)) {
+    Write-Error "arduino-cli not found in PATH. Install it first: winget install ArduinoSA.CLI"
+    exit 1
+}
+
+if (-not $ArduinoUserDir) {
+    if (Test-Path -LiteralPath "D:\libraries\Documents\Arduino\libraries") {
+        $ArduinoUserDir = "D:\libraries\Documents\Arduino"
+    } else {
+        $docs = [Environment]::GetFolderPath("MyDocuments")
+        $ArduinoUserDir = Join-Path $docs "Arduino"
+    }
+}
+
+# Temporary arduino-cli config pointing at the existing Arduino15 data
+# (ESP32 core already installed by Arduino IDE) and the user libraries.
+$configFile = Join-Path $env:TEMP "arduino-cli-nvim.yaml"
+@"
+directories:
+  data: $Arduino15
+  user: $ArduinoUserDir
+"@ | Set-Content -LiteralPath $configFile -Encoding ASCII
+
+$buildDir = Join-Path $OutputDir "build"
+& arduino-cli compile --only-compilation-database `
+    --config-file $configFile `
+    --fqbn $Fqbn `
+    --build-path $buildDir `
+    $OutputDir
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "arduino-cli failed with exit code $LASTEXITCODE"
+    exit $LASTEXITCODE
+}
+
+$commands = Join-Path $buildDir "compile_commands.json"
+if (-not (Test-Path -LiteralPath $commands)) {
+    # Some versions write it next to the sketch instead of the build dir
+    $alt = Join-Path $OutputDir "compile_commands.json"
+    if (Test-Path -LiteralPath $alt) {
+        New-Item -ItemType Directory -Path $buildDir -Force | Out-Null
+        Move-Item -LiteralPath $alt -Destination $commands -Force
+    }
+}
+if (-not (Test-Path -LiteralPath $commands)) {
+    Write-Error "compile_commands.json was not generated"
+    exit 1
+}
+
+# Remove the hand-made compile_flags.txt so clangd uses the database
+$oldFlags = Join-Path $OutputDir "compile_flags.txt"
+if (Test-Path -LiteralPath $oldFlags) {
+    Remove-Item -LiteralPath $oldFlags -Force
+    Write-Host "Removed old compile_flags.txt"
+}
+
+Write-Host "Arduino user dir: $ArduinoUserDir"
+Write-Host "FQBN:             $Fqbn"
+Write-Host "Generated:        $commands"

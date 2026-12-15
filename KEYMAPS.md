@@ -241,9 +241,9 @@ Comment.nvim 使用預設映射：`gcc` 切換目前行註解；`gc` 加上移�
 | --- | --- | --- |
 | `<Space>ac` | Normal | C 專用：只寫入 `-std=c99` |
 | `<Space>aa` | Normal | Arduino 專用（AVR／Uno）：執行 `scripts/gen-arduino-flags.ps1`，自動抓 Arduino IDE core、variant 與函式庫的 include 路徑 |
-| `<Space>ae` | Normal | ESP32 專用：執行 `scripts/gen-esp32-flags.ps1`，自動抓 ESP32 core、esp32-libs、工具鏈與函式庫的 include 路徑 |
+| `<Space>ae` | Normal | ESP32 專用：執行 `scripts/gen-esp32-commands.ps1`，用 arduino-cli 產生 `build/compile_commands.json`（編譯器真正用的參數），並刪除舊的 compile_flags.txt |
 
-兩支 ps1 放在 Neovim 設定目錄的 `scripts/` 資料夾，Neovim 用 `stdpath('config')` 找得到，不需要另外安裝。使用者名稱與文件資料夾由腳本自動取得，腳本開頭也有變數可手動改。新增函式庫後重新按一次對應快捷鍵即可更新 include 路徑。
+ps1 放在 Neovim 設定目錄的 `scripts/` 資料夾，Neovim 用 `stdpath('config')` 找得到。ESP32 版需要先安裝 arduino-cli（`winget install ArduinoSA.CLI`），腳本會自動指向現有的 Arduino15 core 與使用者函式庫。新增函式庫後重新按一次對應快捷鍵即可更新。
 
 ## 設定與環境檢查
 
