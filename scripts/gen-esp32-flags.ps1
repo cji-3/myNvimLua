@@ -98,6 +98,8 @@ foreach ($dir in $ExtraIncludeDirs) { Add-IncludeDir $dir }
 
 # Recursive include trees (clangd -I does not support /** like VS Code)
 Add-IncludeTree (Join-Path $LibsDir "include") "\\(riscv|esp32s2|esp32s3|esp32c2|esp32c3|esp32c6|esp32h2|esp32p4|newlib)(\\|$)"
+# ...but esp_newlib.h (in newlib/platform_include) is required by FreeRTOS
+Add-IncludeDir (Join-Path $LibsDir "include\newlib\platform_include")
 Add-IncludeTree $ArduinoLibrariesPath
 Add-IncludeTree (Join-Path $Arduino15 "libraries")
 Add-IncludeTree $ArduinoIdeLibrariesPath
