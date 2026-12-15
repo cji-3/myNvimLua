@@ -98,6 +98,20 @@ if ($inoEntry) {
             $toolchain = Get-ChildItem -LiteralPath (Join-Path $Arduino15 "packages\esp32\tools\esp-x32") -Directory |
                 Sort-Object Name -Descending | Select-Object -First 1
             if ($toolchain) {
+                # XCHAL_* macros from core-isa.h as -D defines
+                $coreIsa = Join-Path $toolchain.FullName "xtensa-esp-elf\include\xtensa\config\core-isa.h"
+                if (Test-Path -LiteralPath $coreIsa) {
+                    $seenDefine = @{}
+                    foreach ($line in Get-Content -LiteralPath $coreIsa) {
+                        if ($line -match '^\s*#define\s+(XCHAL_[A-Z0-9_]+)\s+(\d+)\s*(/\*|$)') {
+                            $name = $Matches[1]
+                            if (-not $seenDefine.ContainsKey($name)) {
+                                $seenDefine[$name] = $true
+                                $clone.arguments += "-D$name=$($Matches[2])"
+                            }
+                        }
+                    }
+                }
                 foreach ($sub in @("xtensa-esp-elf\sys-include", "picolibc\include", "xtensa-esp-elf\include")) {
                     $inc = Join-Path $toolchain.FullName $sub
                     if (Test-Path -LiteralPath $inc) {
