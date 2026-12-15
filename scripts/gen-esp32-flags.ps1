@@ -97,7 +97,7 @@ Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\include")
 foreach ($dir in $ExtraIncludeDirs) { Add-IncludeDir $dir }
 
 # Recursive include trees (clangd -I does not support /** like VS Code)
-Add-IncludeTree (Join-Path $LibsDir "include") "\\(riscv|esp32s2|esp32s3|esp32c2|esp32c3|esp32c6|esp32h2|esp32p4)(\\|$)"
+Add-IncludeTree (Join-Path $LibsDir "include") "\\(riscv|esp32s2|esp32s3|esp32c2|esp32c3|esp32c6|esp32h2|esp32p4|newlib)(\\|$)"
 Add-IncludeTree $ArduinoLibrariesPath
 Add-IncludeTree (Join-Path $Arduino15 "libraries")
 Add-IncludeTree $ArduinoIdeLibrariesPath
