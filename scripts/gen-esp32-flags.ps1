@@ -116,6 +116,9 @@ $lines.Add("-D__ESP32__")
 # IDF headers (esp_cpu.h) fall through to the riscv branch. Define it.
 $lines.Add("-D__XTENSA__")
 $lines.Add("-Wno-vla-cxx-extension")
+# Host MinGW headers + IDF newlib platform headers both define div_t etc.
+$lines.Add("-Wno-typedef-redefinition")
+$lines.Add("-Wno-redefinition")
 # Some IDF headers use XCHAL_* macros without including core-isa.h first
 # (the real compiler predefines them); force-include it for clangd.
 # clangd ignores -include in compile_flags.txt, so extract the numeric
