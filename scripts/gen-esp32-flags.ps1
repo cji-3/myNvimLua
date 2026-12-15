@@ -117,6 +117,8 @@ $lines.Add("-Wno-vla-cxx-extension")
 # (the real compiler predefines them); force-include it for clangd.
 $lines.Add("-include")
 $lines.Add("xtensa/config/core-isa.h")
+# Belt and braces: define the macro some headers check before core-isa.h
+$lines.Add("-DXCHAL_HAVE_LOOPS=1")
 foreach ($define in $ExtraDefines) { $lines.Add("-D$define") }
 foreach ($line in $includeLines) { $lines.Add($line) }
 
