@@ -107,6 +107,9 @@ $lines.Add("-DARDUINO=$ArduinoIdeVersion")
 $lines.Add("-DARDUINO_ESP32")
 $lines.Add("-DARDUINO_ARCH_ESP32")
 $lines.Add("-D__ESP32__")
+# clangd runs with a host target, so __XTENSA__ is not predefined and some
+# IDF headers (esp_cpu.h) fall through to the riscv branch. Define it.
+$lines.Add("-D__XTENSA__")
 $lines.Add("-Wno-vla-cxx-extension")
 foreach ($define in $ExtraDefines) { $lines.Add("-D$define") }
 foreach ($line in $includeLines) { $lines.Add($line) }
