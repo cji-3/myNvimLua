@@ -89,6 +89,8 @@ Add-IncludeDir "."
 Add-IncludeDir (Join-Path $LibsDir "$FlashModeDir\include")
 Add-IncludeDir (Join-Path $CoreDir "variants\$BoardVariant")
 Add-IncludeDir (Join-Path $CoreDir "cores\esp32")
+# Toolchain include dir holds xtensa/config/core-isa.h (XCHAL_* macros)
+Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\include")
 Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\sys-include")
 Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\sys-include\machine")
 foreach ($dir in $ExtraIncludeDirs) { Add-IncludeDir $dir }
