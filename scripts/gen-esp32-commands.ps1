@@ -127,6 +127,23 @@ if ($inoEntry) {
     }
 }
 
+# .clangd: drop GCC-only xtensa flags clang rejects, and suppress the
+# div_t typedef-redefinition diagnostic (host + newlib headers coexist).
+# This is the standard setup used by PlatformIO/ESP-IDF Neovim users.
+@"
+CompileFlags:
+  Remove:
+    - -mlongcalls
+    - -mtext-section-literals
+    - -fstrict-volatile-bitfields
+    - -fno-tree-switch-conversion
+    - -fno-shrink-wrap
+Diagnostics:
+  Suppress:
+    - redefinition_different_typedef
+    - attribute_section_invalid_for_target
+"@ | Set-Content -LiteralPath (Join-Path $OutputDir ".clangd") -Encoding ASCII
+
 # Remove the hand-made compile_flags.txt so clangd uses the database
 $oldFlags = Join-Path $OutputDir "compile_flags.txt"
 if (Test-Path -LiteralPath $oldFlags) {
