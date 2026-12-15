@@ -90,7 +90,9 @@ if ($inoEntry) {
             })
             # clang does not know the .ino extension; force C++ mode,
             # otherwise it produces no compiler job for the file.
-            $clone.arguments = @($args2[0], "-x", "c++") + $args2[1..($args2.Count - 1)]
+            # -D__XTENSA__: clang does not predefine it for this target,
+            # and esp_cpu.h otherwise falls into the riscv branch.
+            $clone.arguments = @($args2[0], "-x", "c++", "-D__XTENSA__") + $args2[1..($args2.Count - 1)]
             # clangd may fail to query the xtensa driver for system includes
             # (sys/reent.h not found); add them explicitly.
             $toolchain = Get-ChildItem -LiteralPath (Join-Path $Arduino15 "packages\esp32\tools\esp-x32") -Directory |
