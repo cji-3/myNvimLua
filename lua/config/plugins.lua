@@ -182,15 +182,12 @@ return {
             -- query-driver 允許 clangd 查詢這些編譯器取得系統 include 路徑。
             -- 除了本機 GCC，也要放行 ESP32 的 xtensa 工具鏈，
             -- compile_commands.json 裡的編譯器是它，sys/reent.h 等才找得到。
+            -- 注意：不要放行本機 MinGW GCC，否則 clangd 會把 MinGW 系統
+            -- header 混進 ESP32 檔案，造成 div_t/putenv 等假衝突。
             local drivers = {
               "C:/Users/*/AppData/Local/Arduino15/packages/esp32/tools/esp-x32/*/bin/*",
               "C:/Users/*/AppData/Local/Arduino15/packages/esp32/tools/esp-x32/*/xtensa-esp-elf/bin/*",
             }
-            if gcc_path ~= "" then
-              table.insert(drivers, 1, (gcc_path:gsub("\\", "/")))
-            else
-              table.insert(drivers, 1, "C:/Program Files/mingw64/bin/*.exe")
-            end
             table.insert(extra_args, "--query-driver=" .. table.concat(drivers, ","))
 
             require("lspconfig").clangd.setup({
