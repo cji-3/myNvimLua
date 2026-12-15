@@ -144,6 +144,7 @@ Diagnostics:
     - attribute_section_invalid_for_target
     - mismatched_exception_spec
     - conflicting_types
+    - func_returning_array_function
 "@ | Set-Content -LiteralPath (Join-Path $OutputDir ".clangd") -Encoding ASCII
 
 # Remove the hand-made compile_flags.txt so clangd uses the database
