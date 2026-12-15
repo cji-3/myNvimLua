@@ -91,6 +91,18 @@ if ($inoEntry) {
             # clang does not know the .ino extension; force C++ mode,
             # otherwise it produces no compiler job for the file.
             $clone.arguments = @($args2[0], "-x", "c++") + $args2[1..($args2.Count - 1)]
+            # clangd may fail to query the xtensa driver for system includes
+            # (sys/reent.h not found); add them explicitly.
+            $toolchain = Get-ChildItem -LiteralPath (Join-Path $Arduino15 "packages\esp32\tools\esp-x32") -Directory |
+                Sort-Object Name -Descending | Select-Object -First 1
+            if ($toolchain) {
+                foreach ($sub in @("xtensa-esp-elf\sys-include", "picolibc\include", "xtensa-esp-elf\include")) {
+                    $inc = Join-Path $toolchain.FullName $sub
+                    if (Test-Path -LiteralPath $inc) {
+                        $clone.arguments += "-I$inc"
+                    }
+                }
+            }
         }
         $entries = @($entries) + $clone
         $entries | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $commands -Encoding ASCII
