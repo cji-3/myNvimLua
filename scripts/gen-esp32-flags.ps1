@@ -91,8 +91,9 @@ Add-IncludeDir (Join-Path $CoreDir "variants\$BoardVariant")
 Add-IncludeDir (Join-Path $CoreDir "cores\esp32")
 # Toolchain include dir holds xtensa/config/core-isa.h (XCHAL_* macros)
 Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\include")
-Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\sys-include")
-Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\sys-include\machine")
+# NOTE: do not add xtensa sys-include here. clangd runs with a host target
+# and already has MinGW system headers; mixing in picolibc/newlib headers
+# causes typedef redefinitions (div_t, ...).
 foreach ($dir in $ExtraIncludeDirs) { Add-IncludeDir $dir }
 
 # Recursive include trees (clangd -I does not support /** like VS Code)
