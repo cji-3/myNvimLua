@@ -183,7 +183,8 @@ return {
             -- 除了本機 GCC，也要放行 ESP32 的 xtensa 工具鏈，
             -- compile_commands.json 裡的編譯器是它，sys/reent.h 等才找得到。
             local drivers = {
-              "C:/Users/*/AppData/Local/Arduino15/packages/esp32/tools/esp-x32/*/xtensa-esp-elf/bin/*.exe",
+              "C:/Users/*/AppData/Local/Arduino15/packages/esp32/tools/esp-x32/*/bin/*",
+              "C:/Users/*/AppData/Local/Arduino15/packages/esp32/tools/esp-x32/*/xtensa-esp-elf/bin/*",
             }
             if gcc_path ~= "" then
               table.insert(drivers, 1, (gcc_path:gsub("\\", "/")))
