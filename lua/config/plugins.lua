@@ -174,16 +174,23 @@ return {
               "--background-index",
               "--header-insertion=never",
               "--completion-style=detailed",
-              "--extra-arg=--target=x86_64-w64-windows-gnu",
+              -- 不固定 --target：ESP32 的 compile_commands.json 會帶 xtensa
+              -- 參數，固定成 x86_64 會跟它打架；一般 C 檔用預設 host target 即可。
               "--fallback-style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Always}",
             }
 
+            -- query-driver 允許 clangd 查詢這些編譯器取得系統 include 路徑。
+            -- 除了本機 GCC，也要放行 ESP32 的 xtensa 工具鏈，
+            -- compile_commands.json 裡的編譯器是它，sys/reent.h 等才找得到。
+            local drivers = {
+              "C:/Users/*/AppData/Local/Arduino15/packages/esp32/tools/esp-x32/*/xtensa-esp-elf/bin/*.exe",
+            }
             if gcc_path ~= "" then
-              gcc_path = gcc_path:gsub("\\", "/")
-              table.insert(extra_args, "--query-driver=" .. gcc_path)
+              table.insert(drivers, 1, (gcc_path:gsub("\\", "/")))
             else
-              table.insert(extra_args, "--query-driver=C:/Program Files/mingw64/bin/*.exe")
+              table.insert(drivers, 1, "C:/Program Files/mingw64/bin/*.exe")
             end
+            table.insert(extra_args, "--query-driver=" .. table.concat(drivers, ","))
 
             require("lspconfig").clangd.setup({
               capabilities = capabilities,
