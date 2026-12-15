@@ -87,6 +87,7 @@
 | `<Space>gc` | 提交 Git 變更並輸入 commit message |
 | `<Space>gf` | 執行 Git fetch，取得遠端更新但不合併 |
 | `<Space>gl` | 執行 Git pull，拉取並整合遠端更新 |
+| `<Space>gu` | 在 Neovim 設定目錄 git pull 更新設定，成功後自動重新載入 |
 | `<Space>gp` | 執行 Git push |
 | `<Space>gb` | 列出本地 Git 分支 |
 | `<Space>gB` | 輸入分支名稱並切換分支 |
@@ -249,6 +250,7 @@ Comment.nvim 使用預設映射：`gcc` 切換目前行註解；`gc` 加上移�
 | 命令／快捷鍵 | 功能 |
 | --- | --- |
 | `<Space>r` | 重新載入 `init.lua` 與 `config.editor` |
+| `<Space>gu` | git pull 更新 Neovim 設定並自動重新載入；已是最新版會提示 |
 | `:NvimCheckEnv` | 手動檢查 Git、GCC、LLVM clangd 與 Tree-sitter parser 等外部依賴 |
 | `:MasonInstall clangd` | 透過 Mason 安裝 clangd |
 

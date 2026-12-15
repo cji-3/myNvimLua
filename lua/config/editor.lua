@@ -56,6 +56,44 @@ vim.keymap.set('n', '<leader>r', function()
   vim.notify('init.lua 已重新載入；若 plugin 設定異動，請重開 Neovim 或執行 :Lazy sync', vim.log.levels.INFO)
 end, { desc = '重新載入lua設定檔', silent = true })
 
+-- 空白 + g + u：在設定目錄 git pull 更新設定，成功後自動重新載入。
+vim.keymap.set('n', '<leader>gu', function()
+  local config_dir = vim.fn.stdpath('config')
+  vim.notify('正在 git pull 更新 Neovim 設定……', vim.log.levels.INFO)
+  local output = {}
+  vim.fn.jobstart({ 'git', '-C', config_dir, 'pull' }, {
+    stdout_buffered = true,
+    stderr_buffered = true,
+    on_stdout = function(_, data)
+      for _, line in ipairs(data) do
+        if line ~= '' then table.insert(output, line) end
+      end
+    end,
+    on_stderr = function(_, data)
+      for _, line in ipairs(data) do
+        if line ~= '' then table.insert(output, line) end
+      end
+    end,
+    on_exit = function(_, code)
+      vim.schedule(function()
+        local summary = table.concat(output, '\n')
+        if code ~= 0 then
+          vim.notify('git pull 失敗：\n' .. summary, vim.log.levels.ERROR)
+          return
+        end
+        if summary:find('Already up to date') then
+          vim.notify('Neovim 設定已是最新版', vim.log.levels.INFO)
+          return
+        end
+        package.loaded['config.editor'] = nil
+        package.loaded['config.compile_flags'] = nil
+        vim.cmd('source ' .. vim.fn.fnameescape(vim.env.MYVIMRC))
+        vim.notify('設定已更新並重新載入；若 plugin 設定異動，請重開 Neovim 或執行 :Lazy sync', vim.log.levels.INFO)
+      end)
+    end,
+  })
+end, { desc = 'git pull 更新 Neovim 設定', silent = true })
+
 -- ============================================================================
 -- 視窗與 buffer 管理
 -- ============================================================================
