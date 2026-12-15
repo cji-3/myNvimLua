@@ -115,10 +115,10 @@ $lines.Add("-D__XTENSA__")
 $lines.Add("-Wno-vla-cxx-extension")
 # Some IDF headers use XCHAL_* macros without including core-isa.h first
 # (the real compiler predefines them); force-include it for clangd.
+# Absolute path: clangd does not resolve a relative -include via -I dirs
+$coreIsa = (Join-Path $ToolchainDir "xtensa-esp-elf\include\xtensa\config\core-isa.h") -replace "\\", "/"
 $lines.Add("-include")
-$lines.Add("xtensa/config/core-isa.h")
-# Belt and braces: define the macro some headers check before core-isa.h
-$lines.Add("-DXCHAL_HAVE_LOOPS=1")
+$lines.Add($coreIsa)
 foreach ($define in $ExtraDefines) { $lines.Add("-D$define") }
 foreach ($line in $includeLines) { $lines.Add($line) }
 
