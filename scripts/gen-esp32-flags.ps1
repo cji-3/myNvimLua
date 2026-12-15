@@ -1,12 +1,12 @@
-# gen-compile-flags.ps1
+# gen-esp32-flags.ps1
 # Generate compile_flags.txt from scratch for an ESP32 Arduino sketch (Neovim + clangd).
 #
 # Usage:
-#   .\gen-compile-flags.ps1
-#   .\gen-compile-flags.ps1 -OutputDir "C:\path\to\sketch"
+#   .\gen-esp32-flags.ps1
+#   .\gen-esp32-flags.ps1 -OutputDir "C:\path\to\sketch"
 #
 # If script execution is blocked:
-#   powershell -ExecutionPolicy Bypass -File .\gen-compile-flags.ps1
+#   powershell -ExecutionPolicy Bypass -File .\gen-esp32-flags.ps1
 
 param(
     [string]$OutputDir = (Get-Location).Path
@@ -67,13 +67,17 @@ function Add-IncludeDir {
 }
 
 function Add-IncludeTree {
-    param([string]$Root)
+    param([string]$Root, [string]$ExcludePattern = "")
     if (-not (Test-Path -LiteralPath $Root)) {
         Write-Warning "Skip missing include root: $Root"
         return
     }
     Add-IncludeDir $Root
     Get-ChildItem -LiteralPath $Root -Directory -Recurse | ForEach-Object {
+        # Skip other chips' header dirs (riscv, esp32s3, esp32c3, ...):
+        # if they are on the -I path, clangd may pick the wrong target's
+        # header first (e.g. hal/cpu_hal.h -> riscv/rv_utils.h not found).
+        if ($ExcludePattern -and $_.FullName -match $ExcludePattern) { return }
         Add-IncludeDir $_.FullName
     }
 }
@@ -90,7 +94,7 @@ Add-IncludeDir (Join-Path $ToolchainDir "xtensa-esp-elf\sys-include\machine")
 foreach ($dir in $ExtraIncludeDirs) { Add-IncludeDir $dir }
 
 # Recursive include trees (clangd -I does not support /** like VS Code)
-Add-IncludeTree (Join-Path $LibsDir "include")
+Add-IncludeTree (Join-Path $LibsDir "include") "\\(riscv|esp32s2|esp32s3|esp32c2|esp32c3|esp32c6|esp32h2|esp32p4)(\\|$)"
 Add-IncludeTree $ArduinoLibrariesPath
 Add-IncludeTree (Join-Path $Arduino15 "libraries")
 Add-IncludeTree $ArduinoIdeLibrariesPath
