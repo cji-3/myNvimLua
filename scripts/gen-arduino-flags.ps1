@@ -31,7 +31,13 @@ $ExtraIncludeDirs = @()
 
 if (-not $UserName) { $UserName = $env:USERNAME }
 if (-not $DocumentsPath) { $DocumentsPath = [Environment]::GetFolderPath("MyDocuments") }
-if (-not $ArduinoLibrariesPath) { $ArduinoLibrariesPath = Join-Path $DocumentsPath "Arduino\libraries" }
+if (-not $ArduinoLibrariesPath) {
+    if (Test-Path "D:\libraries\Documents\Arduino\libraries") {
+        $ArduinoLibrariesPath = "D:\libraries\Documents\Arduino\libraries"
+    } else {
+        $ArduinoLibrariesPath = Join-Path $DocumentsPath "Arduino\libraries"
+    }
+}
 
 if (-not $ArduinoIdePath) {
     $candidates = @(
@@ -80,7 +86,7 @@ function Add-IncludeTree([string]$root) {
 Add-IncludeDir (Join-Path $avrCore "cores\arduino")
 Add-IncludeDir (Join-Path $avrCore "variants\standard")
 Add-IncludeDir $avrToolsInclude
-Add-IncludeDir (Join-Path $ArduinoIdePath "libraries")
+Add-IncludeTree (Join-Path $ArduinoIdePath "libraries")
 
 # Library trees: expand recursively, clangd -I is not recursive.
 Add-IncludeTree (Join-Path $avrCore "libraries")
