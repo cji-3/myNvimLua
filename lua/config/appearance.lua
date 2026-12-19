@@ -27,7 +27,7 @@ local function set_transparent_bg()
 end
 
 local function set_cursorline_highlight()
-  vim.api.nvim_set_hl(0, "CursorLine", { underline = true, sp = "#7aa2f7" })
+  vim.api.nvim_set_hl(0, "CursorLine", { underline = true, sp = "#565f89" })
   vim.api.nvim_set_hl(0, "LineNr", { fg = "#7a82a8", bg = "#16161e" })
   vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#565f89", bg = "#16161e" })
   vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#565f89", bg = "#16161e" })
