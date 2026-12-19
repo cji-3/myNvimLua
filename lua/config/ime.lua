@@ -43,6 +43,10 @@ local group = vim.api.nvim_create_augroup("UserImeSwitch", { clear = true })
 vim.api.nvim_create_autocmd("VimEnter", {
 	group = group,
 	callback = function()
+		local cur = current_ime()
+		if cur ~= "" and cur ~= ENGLISH then
+			saved = cur
+		end
 		switch_ime(ENGLISH)
 	end,
 })
