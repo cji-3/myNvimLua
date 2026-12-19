@@ -25,7 +25,7 @@ set_transparent_bg()
 end
 
 local function set_cursorline_highlight()
-  vim.api.nvim_set_hl(0, "CursorLine", { bg = "NONE", ctermbg = "NONE" })
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#2a2f4a" })
 end
 
 local function set_comment_highlight()
