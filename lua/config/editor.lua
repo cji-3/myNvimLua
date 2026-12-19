@@ -618,8 +618,7 @@ vim.opt.expandtab = false     -- Tab 使用 Tab 字元
 vim.opt.signcolumn = "yes"    -- 永久保留左側標記欄
 vim.opt.termguicolors = true  -- 開啟 24-bit TrueColor 彩色支援
 vim.opt.cursorline = true
-vim.opt.cursorlineopt = "both"
-vim.opt.ambiwidth = "double"  -- 全形符號以雙寬計算，避免中文對齊跑掉
+vim.opt.cursorlineopt = "number"
 
 -- 在 Insert 模式下連按 jk 切換回 Normal 模式 (Esc)
 vim.keymap.set('i', 'jk', '<Esc>', { noremap = true, silent = true })
