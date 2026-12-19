@@ -619,6 +619,13 @@ vim.opt.signcolumn = "yes"    -- 永久保留左側標記欄
 vim.opt.termguicolors = true  -- 開啟 24-bit TrueColor 彩色支援
 vim.opt.cursorline = true
 vim.opt.cursorlineopt = "both"
+vim.opt.undofile = true       -- 復原歷史存檔，重開檔案也能 u 回去
+vim.opt.scrolloff = 8         -- 游標上下保留 8 行上下文
+vim.opt.ignorecase = true     -- 搜尋不分大小寫
+vim.opt.smartcase = true      -- 搜尋含大寫時才分大小寫
+vim.opt.splitright = true     -- 垂直分割開在右邊
+vim.opt.splitbelow = true     -- 水平分割開在下面
+vim.opt.swapfile = false      -- 不在專案資料夾產生 .swp
 
 -- 在 Insert 模式下連按 jk 切換回 Normal 模式 (Esc)
 vim.keymap.set('i', 'jk', '<Esc>', { noremap = true, silent = true })
