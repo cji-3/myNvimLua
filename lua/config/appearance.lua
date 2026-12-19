@@ -10,12 +10,14 @@ vim.diagnostic.config({
 -- ============================================================================
 -- 4. 透明背景設定
 -- ============================================================================
-local function set_transparent_bg()
+local function vim.opt.pumblend = 30
+vim.opt.winblend = 30
+set_transparent_bg()
   local transparent_ui_groups = {
     "Normal", "NormalNC", "LineNr", "Folded", "NonText",
     "SignColumn", "StatusLine", "StatusLineNC", "EndOfBuffer",
     "NvimTreeNormal", "NvimTreeNormalNC",
-    "NormalFloat", "FloatBorder", "Pmenu", "TelescopeNormal", "TelescopeBorder"
+    "NormalFloat", "FloatBorder", "TelescopeNormal", "TelescopeBorder"
   }
   for _, group in ipairs(transparent_ui_groups) do
     vim.cmd(string.format("highlight %s guibg=NONE ctermbg=NONE", group))
