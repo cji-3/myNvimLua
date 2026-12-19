@@ -3,6 +3,10 @@ vim.diagnostic.config({
   update_in_insert = false,
   virtual_text = {
     virt_text_pos = 'eol',
+    format = function(diagnostic)
+      local names = { 'error', 'warning', 'info', 'hint' }
+      return '■ ' .. (names[diagnostic.severity] or 'info')
+    end,
   },
 })
 
@@ -11,8 +15,7 @@ vim.diagnostic.config({
 -- ============================================================================
 local function set_transparent_bg()
   local transparent_ui_groups = {
-    "Normal", "NormalNC", "LineNr", "Folded", "NonText",
-    "SignColumn", "StatusLine", "StatusLineNC", "EndOfBuffer",
+    "Normal", "NormalNC", "Folded", "NonText", "StatusLine", "StatusLineNC", "EndOfBuffer",
     "NvimTreeNormal", "NvimTreeNormalNC"
   }
   for _, group in ipairs(transparent_ui_groups) do
@@ -21,7 +24,10 @@ local function set_transparent_bg()
 end
 
 local function set_cursorline_highlight()
-  vim.api.nvim_set_hl(0, "CursorLine", { bg = "NONE", ctermbg = "NONE" })
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#23283d" })
+  vim.api.nvim_set_hl(0, "LineNr", { fg = "#7a82a8", bg = "#16161e" })
+  vim.api.nvim_set_hl(0, "SignColumn", { bg = "#16161e" })
+  vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bg = "#23283d", bold = true })
 end
 
 local function set_comment_highlight()
