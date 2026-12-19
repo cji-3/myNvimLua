@@ -288,6 +288,29 @@ return {
         end,
       })
 
+      vim.api.nvim_create_autocmd("CursorHold", {
+        group = diagnostic_group,
+        callback = function()
+          local bufnr = vim.api.nvim_get_current_buf()
+          local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+          local diagnostics = vim.diagnostic.get(bufnr, { lnum = lnum })
+          if #diagnostics == 0 then return end
+          translate_buffer_diagnostics(bufnr)
+          vim.diagnostic.open_float({
+            scope = "line",
+            border = "rounded",
+            focusable = false,
+            format = function(diagnostic)
+              local translated = diagnostic_translations[diagnostic.message]
+              if translated then
+                return diagnostic.message .. "\n" .. translated
+              end
+              return diagnostic.message
+            end,
+          })
+        end,
+      })
+
       local function get_source_text()
         local mode = vim.fn.mode()
         local bufnr = vim.api.nvim_get_current_buf()

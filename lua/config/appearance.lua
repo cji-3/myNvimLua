@@ -1,3 +1,4 @@
+vim.opt.updatetime = 500
 -- Diagnostic 提示設定
 vim.diagnostic.config({
   update_in_insert = false,
@@ -16,7 +17,7 @@ vim.diagnostic.config({
 -- ============================================================================
 local function set_transparent_bg()
   local transparent_ui_groups = {
-    "Normal", "NormalNC", "Folded", "NonText", "StatusLine", "StatusLineNC", "EndOfBuffer",
+    "Normal", "NormalNC", "LineNr", "LineNrAbove", "LineNrBelow", "SignColumn", "Folded", "NonText", "StatusLine", "StatusLineNC", "EndOfBuffer",
     "NvimTreeNormal", "NvimTreeNormalNC"
   }
   for _, group in ipairs(transparent_ui_groups) do
@@ -25,12 +26,8 @@ local function set_transparent_bg()
 end
 
 local function set_cursorline_highlight()
-  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#23283d" })
-  vim.api.nvim_set_hl(0, "LineNr", { fg = "#7a82a8", bg = "#16161e" })
-  vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#565f89", bg = "#16161e" })
-  vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#565f89", bg = "#16161e" })
-  vim.api.nvim_set_hl(0, "SignColumn", { bg = "#16161e" })
-  vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bg = "#23283d", bold = true })
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#3b4261", blend = 70 })
+  vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bold = true })
 end
 
 local function set_comment_highlight()
