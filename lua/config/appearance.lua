@@ -1,4 +1,6 @@
 vim.opt.updatetime = 500
+vim.opt.pumblend = 30
+vim.opt.winblend = 30
 vim.opt.fillchars:append({ vert = " " })
 -- Diagnostic 提示設定
 vim.diagnostic.config({
