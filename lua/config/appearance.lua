@@ -3,6 +3,7 @@ vim.diagnostic.config({
   update_in_insert = false,
   virtual_text = {
     virt_text_pos = 'eol',
+    current_line = true,
   },
 })
 
@@ -13,7 +14,8 @@ local function set_transparent_bg()
   local transparent_ui_groups = {
     "Normal", "NormalNC", "LineNr", "Folded", "NonText",
     "SignColumn", "StatusLine", "StatusLineNC", "EndOfBuffer",
-    "NvimTreeNormal", "NvimTreeNormalNC"
+    "NvimTreeNormal", "NvimTreeNormalNC",
+    "NormalFloat", "FloatBorder", "Pmenu", "TelescopeNormal", "TelescopeBorder"
   }
   for _, group in ipairs(transparent_ui_groups) do
     vim.cmd(string.format("highlight %s guibg=NONE ctermbg=NONE", group))
