@@ -18,7 +18,7 @@ vim.diagnostic.config({
 local function set_transparent_bg()
   local transparent_ui_groups = {
     "Normal", "NormalNC", "LineNr", "LineNrAbove", "LineNrBelow", "SignColumn", "Folded", "NonText", "StatusLine", "StatusLineNC", "EndOfBuffer",
-    "NvimTreeNormal", "NvimTreeNormalNC"
+    "NvimTreeNormal", "NvimTreeNormalNC", "WinSeparator", "VertSplit"
   }
   for _, group in ipairs(transparent_ui_groups) do
     vim.cmd(string.format("highlight %s guibg=NONE ctermbg=NONE", group))
@@ -26,7 +26,7 @@ local function set_transparent_bg()
 end
 
 local function set_cursorline_highlight()
-  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#3b4261", blend = 70 })
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#1f2335" })
   vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bold = true })
 end
 
