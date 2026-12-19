@@ -118,6 +118,7 @@
 | 快捷鍵 | 模式 | 功能 |
 | --- | --- | --- |
 | `jk` | Insert | 返回 Normal 模式（等同 `Esc`） |
+| （自動） | Normal／Insert | 輸入法自動切換：Normal 強制英文，Insert 還原原本輸入法（需 im-select.exe） |
 | `<Space>cf` | Normal | 使用 clangd 格式化目前 buffer |
 | `<Space>z` | Normal，C/C++ | 清理游標附近多餘的 `)`／`}` |
 | `gd` | Normal，LSP 附加時 | 跳至定義 |
