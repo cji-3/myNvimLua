@@ -3,6 +3,7 @@ vim.diagnostic.config({
   update_in_insert = false,
   virtual_text = {
     virt_text_pos = 'eol',
+    prefix = '',
     format = function(diagnostic)
       local names = { 'error', 'warning', 'info', 'hint' }
       return '■ ' .. (names[diagnostic.severity] or 'info')
@@ -26,6 +27,8 @@ end
 local function set_cursorline_highlight()
   vim.api.nvim_set_hl(0, "CursorLine", { bg = "#23283d" })
   vim.api.nvim_set_hl(0, "LineNr", { fg = "#7a82a8", bg = "#16161e" })
+  vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#565f89", bg = "#16161e" })
+  vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#565f89", bg = "#16161e" })
   vim.api.nvim_set_hl(0, "SignColumn", { bg = "#16161e" })
   vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bg = "#23283d", bold = true })
 end
