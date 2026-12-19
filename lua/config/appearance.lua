@@ -27,12 +27,12 @@ local function set_transparent_bg()
 end
 
 local function set_cursorline_highlight()
-  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#1f2335" })
+  vim.api.nvim_set_hl(0, "CursorLine", { underline = true, sp = "#7aa2f7" })
   vim.api.nvim_set_hl(0, "LineNr", { fg = "#7a82a8", bg = "#16161e" })
   vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#565f89", bg = "#16161e" })
   vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#565f89", bg = "#16161e" })
   vim.api.nvim_set_hl(0, "SignColumn", { bg = "#16161e" })
-  vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bg = "#1f2335", bold = true })
+  vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bg = "#16161e", bold = true })
 end
 
 local function set_comment_highlight()
