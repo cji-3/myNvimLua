@@ -80,3 +80,27 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 		end
 	end,
 })
+
+-- 離開焦點：還原原本輸入法，不要把其他程式留在英文。
+vim.api.nvim_create_autocmd("FocusLost", {
+	group = group,
+	callback = function()
+		if saved and saved ~= ENGLISH then
+			switch_ime(saved)
+		end
+	end,
+})
+
+-- 回到焦點：Normal 模式切英文，Insert 模式還原。
+vim.api.nvim_create_autocmd("FocusGained", {
+	group = group,
+	callback = function()
+		if vim.api.nvim_get_mode().mode:sub(1, 1) == "i" then
+			if saved and saved ~= ENGLISH then
+				switch_ime(saved)
+			end
+		else
+			switch_ime(ENGLISH)
+		end
+	end,
+})
