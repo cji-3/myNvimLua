@@ -10,14 +10,12 @@ vim.diagnostic.config({
 -- ============================================================================
 -- 4. 透明背景設定
 -- ============================================================================
-local function vim.opt.pumblend = 30
-vim.opt.winblend = 30
-set_transparent_bg()
+local function set_transparent_bg()
   local transparent_ui_groups = {
     "Normal", "NormalNC", "LineNr", "Folded", "NonText",
     "SignColumn", "StatusLine", "StatusLineNC", "EndOfBuffer",
     "NvimTreeNormal", "NvimTreeNormalNC",
-    "NormalFloat", "FloatBorder", "TelescopeNormal", "TelescopeBorder"
+    "NormalFloat", "FloatBorder", "Pmenu", "TelescopeNormal", "TelescopeBorder"
   }
   for _, group in ipairs(transparent_ui_groups) do
     vim.cmd(string.format("highlight %s guibg=NONE ctermbg=NONE", group))
@@ -25,7 +23,7 @@ set_transparent_bg()
 end
 
 local function set_cursorline_highlight()
-  vim.api.nvim_set_hl(0, "CursorLine", { bg = "#2a2f4a" })
+  vim.api.nvim_set_hl(0, "CursorLine", { bg = "NONE", ctermbg = "NONE" })
 end
 
 local function set_comment_highlight()
