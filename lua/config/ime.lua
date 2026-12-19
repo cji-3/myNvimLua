@@ -70,3 +70,13 @@ vim.api.nvim_create_autocmd("InsertEnter", {
 		end
 	end,
 })
+
+-- 離開 Neovim：還原進來之前用的輸入法，不要把人留在英文模式。
+vim.api.nvim_create_autocmd("VimLeavePre", {
+	group = group,
+	callback = function()
+		if saved and saved ~= ENGLISH then
+			vim.fn.system({ im_select, saved })
+		end
+	end,
+})
