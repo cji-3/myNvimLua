@@ -1,4 +1,5 @@
 vim.opt.updatetime = 500
+vim.opt.fillchars:append({ vert = " " })
 -- Diagnostic 提示設定
 vim.diagnostic.config({
   update_in_insert = false,
@@ -54,6 +55,8 @@ local function set_doxygen_highlight()
 end
 
 set_transparent_bg()
+vim.api.nvim_set_hl(0, "WinSeparator", { fg = "NONE", bg = "NONE" })
+vim.api.nvim_set_hl(0, "NvimTreeWinSeparator", { fg = "NONE", bg = "NONE" })
 set_cursorline_highlight()
 set_comment_highlight()
 set_diagnostic_highlights()
