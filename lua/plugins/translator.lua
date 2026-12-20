@@ -269,7 +269,7 @@ return {
                       if text then
                         return diagnostic.message .. "\n" .. text
                       end
-                      return diagnostic.message .. "\n（翻譯中…）"
+                      return diagnostic.message
                     end,
                   })
                 end
@@ -322,7 +322,7 @@ return {
               if translated then
                 return diagnostic.message .. "\n" .. translated
               end
-              return diagnostic.message .. "\n（翻譯中…）"
+              return diagnostic.message
             end,
           })
         end,
