@@ -142,6 +142,7 @@ return {
       local diagnostic_translations_pending = {}
       local diagnostic_change_generations = {}
       local diagnostic_translation_retry_after = 0
+      local diagnostic_float_open = false
 
       local function lighten_diagnostic_color(group, fallback_group)
         local highlight = vim.api.nvim_get_hl(0, { name = group, link = false })
@@ -257,7 +258,7 @@ return {
               diagnostic_translations_pending[message] = nil
               diagnostic_translations[message] = translated
               show_diagnostic_translations(bufnr)
-              if vim.api.nvim_get_current_buf() == bufnr then
+              if diagnostic_float_open and vim.api.nvim_get_current_buf() == bufnr then
                 local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
                 if #vim.diagnostic.get(bufnr, { lnum = lnum }) > 0 then
                   vim.diagnostic.open_float({
@@ -305,26 +306,31 @@ return {
         end,
       })
 
-      vim.api.nvim_create_autocmd("CursorHold", {
+      vim.keymap.set("n", "X", function()
+        local bufnr = vim.api.nvim_get_current_buf()
+        local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+        local diagnostics = vim.diagnostic.get(bufnr, { lnum = lnum })
+        if #diagnostics == 0 then return end
+        diagnostic_float_open = true
+        translate_buffer_diagnostics(bufnr)
+        vim.diagnostic.open_float({
+          scope = "line",
+          border = "rounded",
+          focusable = false,
+          format = function(diagnostic)
+            local translated = diagnostic_translations[diagnostic.message]
+            if translated then
+              return diagnostic.message .. "\n" .. translated
+            end
+            return diagnostic.message
+          end,
+        })
+      end, { silent = true, desc = "顯示目前行診斷（含中文翻譯）" })
+
+      vim.api.nvim_create_autocmd({ "CursorMoved", "BufLeave" }, {
         group = diagnostic_group,
         callback = function()
-          local bufnr = vim.api.nvim_get_current_buf()
-          local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
-          local diagnostics = vim.diagnostic.get(bufnr, { lnum = lnum })
-          if #diagnostics == 0 then return end
-          translate_buffer_diagnostics(bufnr)
-          vim.diagnostic.open_float({
-            scope = "line",
-            border = "rounded",
-            focusable = false,
-            format = function(diagnostic)
-              local translated = diagnostic_translations[diagnostic.message]
-              if translated then
-                return diagnostic.message .. "\n" .. translated
-              end
-              return diagnostic.message
-            end,
-          })
+          diagnostic_float_open = false
         end,
       })
 
