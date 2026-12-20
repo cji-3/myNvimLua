@@ -67,71 +67,41 @@ return {
           end
         end
 
-        vim.system({ "curl", "-fsSL", "--max-time", "20", "https://www.bing.com/translator" }, {
-          text = true,
-        }, function(page_result)
+        local source_lang = target_lang == "en" and "zh-TW" or "en"
+        local url = "https://translate.googleapis.com/translate_a/single?client=dict-chrome-ex"
+          .. "&sl=" .. source_lang .. "&tl=" .. target_lang .. "&dt=t&q=" .. url_encode(text)
+        vim.system({
+          "curl", "-sS", "--max-time", "20",
+          "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+          "-w", "\n%{http_code}", url,
+        }, { text = true }, function(result)
           vim.schedule(function()
-            if page_result.code ~= 0 then
-              fail("無法載入 Bing 翻譯頁面：" .. (page_result.stderr or "curl 失敗"))
+            if result.code ~= 0 then
+              fail("翻譯連線失敗：" .. (result.stderr or "curl 失敗"))
               return
             end
-
-            local ig = page_result.stdout:match('"ig"%s*:%s*"([^"]+)"')
-            local iid = page_result.stdout:match('id="rich_tta" data%-iid="([^"]+)"')
-            local timestamp, token = page_result.stdout:match(
-              'params_AbusePreventionHelper%s*=%s*%[(%d+),"([^"]+)",%d+%]'
-            )
-            if not (ig and iid and timestamp and token) then
-              fail("無法從 Bing 頁面取得翻譯所需的暫時參數")
+            local response, status = (result.stdout or ""):match("^(.*)\n(%d%d%d)%s*$")
+            if not status or status:sub(1, 1) ~= "2" then
+              fail("翻譯回應 HTTP " .. (status or "未知狀態"))
               return
             end
-
-            local bing_lang = target_lang == "zh-TW" and "zh-Hant" or target_lang
-            local url = "https://www.bing.com/ttranslatev3?isVertical=1&IG="
-              .. url_encode(ig) .. "&IID=" .. url_encode(iid)
-            local body = "fromLang=auto-detect&to=" .. url_encode(bing_lang)
-              .. "&text=" .. url_encode(text)
-              .. "&token=" .. url_encode(token) .. "&key=" .. timestamp
-
-            vim.system({
-              "curl", "-sS", "--max-time", "20", "-X", "POST",
-              "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-              "-H", "Content-Type: application/x-www-form-urlencoded",
-              "--data-raw", body, "-w", "\n%{http_code}", url,
-            }, { text = true }, function(result)
-              vim.schedule(function()
-                if result.code ~= 0 then
-                  fail("Bing 翻譯連線失敗：" .. (result.stderr or "curl 失敗"))
-                  return
-                end
-
-                local response, status = (result.stdout or ""):match("^(.*)\n(%d%d%d)%s*$")
-                if not status or status:sub(1, 1) ~= "2" then
-                  fail("Bing 翻譯回應 HTTP " .. (status or "未知狀態"))
-                  return
-                end
-
-                local ok, decoded = pcall(vim.json.decode, response)
-                if not ok or type(decoded) ~= "table" or type(decoded[1]) ~= "table"
-                    or type(decoded[1].translations) ~= "table" then
-                  fail("無法解析 Bing 翻譯結果")
-                  return
-                end
-
-                local translated = {}
-                for _, item in ipairs(decoded[1].translations) do
-                  if type(item.text) == "string" then
-                    table.insert(translated, item.text)
-                  end
-                end
-                local translated_text = table.concat(translated)
-                if translated_text == "" then
-                  fail("Bing 沒有回傳翻譯內容")
-                  return
-                end
-                callback(translated_text)
-              end)
-            end)
+            local ok, decoded = pcall(vim.json.decode, response)
+            if not ok or type(decoded) ~= "table" or type(decoded[1]) ~= "table" then
+              fail("無法解析翻譯結果")
+              return
+            end
+            local translated = {}
+            for _, item in ipairs(decoded[1]) do
+              if type(item) == "table" and type(item[1]) == "string" then
+                table.insert(translated, item[1])
+              end
+            end
+            local translated_text = table.concat(translated)
+            if translated_text == "" then
+              fail("沒有回傳翻譯內容")
+              return
+            end
+            callback(translated_text)
           end)
         end)
       end
