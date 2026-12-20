@@ -319,7 +319,6 @@ return {
               end
             end, function(error_message)
               diagnostic_translations_pending[message] = nil
-              report_error("診斷翻譯失敗：" .. error_message)
             end)
           end
         end
