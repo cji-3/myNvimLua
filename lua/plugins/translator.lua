@@ -257,6 +257,23 @@ return {
               diagnostic_translations_pending[message] = nil
               diagnostic_translations[message] = translated
               show_diagnostic_translations(bufnr)
+              if vim.api.nvim_get_current_buf() == bufnr then
+                local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+                if #vim.diagnostic.get(bufnr, { lnum = lnum }) > 0 then
+                  vim.diagnostic.open_float({
+                    scope = "line",
+                    border = "rounded",
+                    focusable = false,
+                    format = function(diagnostic)
+                      local text = diagnostic_translations[diagnostic.message]
+                      if text then
+                        return diagnostic.message .. "\n" .. text
+                      end
+                      return diagnostic.message .. "\n（翻譯中…）"
+                    end,
+                  })
+                end
+              end
             end, function(error_message)
               diagnostic_translations_pending[message] = nil
               local retry_at = vim.uv.now() + 60000
@@ -305,7 +322,7 @@ return {
               if translated then
                 return diagnostic.message .. "\n" .. translated
               end
-              return diagnostic.message
+              return diagnostic.message .. "\n（翻譯中…）"
             end,
           })
         end,
