@@ -35,6 +35,7 @@ local function set_cursorline_highlight()
   vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#565f89", bg = "#16161e" })
   vim.api.nvim_set_hl(0, "SignColumn", { bg = "#16161e" })
   vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#ff9e64", bg = "#16161e", bold = true })
+  vim.api.nvim_set_hl(0, "Visual", { bg = "#7a4a2b" })
 end
 
 local function set_comment_highlight()
