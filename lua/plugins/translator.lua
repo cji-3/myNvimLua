@@ -143,6 +143,7 @@ return {
       local diagnostic_change_generations = {}
       local diagnostic_translation_retry_after = 0
       local diagnostic_float_open = false
+      local diagnostic_float_win = nil
 
       local function lighten_diagnostic_color(group, fallback_group)
         local highlight = vim.api.nvim_get_hl(0, { name = group, link = false })
@@ -306,17 +307,11 @@ return {
         end,
       })
 
-      vim.keymap.set("n", "X", function()
-        local bufnr = vim.api.nvim_get_current_buf()
-        local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
-        local diagnostics = vim.diagnostic.get(bufnr, { lnum = lnum })
-        if #diagnostics == 0 then return end
-        diagnostic_float_open = true
-        translate_buffer_diagnostics(bufnr)
-        vim.diagnostic.open_float({
+      local function open_diagnostic_float()
+        local _, win = vim.diagnostic.open_float({
           scope = "line",
           border = "rounded",
-          focusable = false,
+          focusable = true,
           format = function(diagnostic)
             local translated = diagnostic_translations[diagnostic.message]
             if translated then
@@ -325,7 +320,41 @@ return {
             return diagnostic.message
           end,
         })
-      end, { silent = true, desc = "顯示目前行診斷（含中文翻譯）" })
+        diagnostic_float_win = win
+        return win
+      end
+
+      vim.keymap.set("n", "X", function()
+        if diagnostic_float_win and vim.api.nvim_win_is_valid(diagnostic_float_win)
+            and vim.api.nvim_get_current_win() ~= diagnostic_float_win then
+          vim.api.nvim_set_current_win(diagnostic_float_win)
+          return
+        end
+        local bufnr = vim.api.nvim_get_current_buf()
+        local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+        local diagnostics = vim.diagnostic.get(bufnr, { lnum = lnum })
+        if #diagnostics == 0 then return end
+        diagnostic_float_open = true
+        for _, diagnostic in ipairs(diagnostics) do
+          local message = diagnostic.message
+          if not diagnostic_translations[message]
+              and not diagnostic_translations_pending[message] then
+            diagnostic_translations_pending[message] = true
+            translate_with_bing(message, "zh-TW", function(translated)
+              diagnostic_translations_pending[message] = nil
+              diagnostic_translations[message] = translated
+              show_diagnostic_translations(bufnr)
+              if diagnostic_float_open and vim.api.nvim_get_current_buf() == bufnr then
+                open_diagnostic_float()
+              end
+            end, function(error_message)
+              diagnostic_translations_pending[message] = nil
+              report_error("診斷翻譯失敗：" .. error_message)
+            end)
+          end
+        end
+        open_diagnostic_float()
+      end, { silent = true, desc = "顯示目前行診斷（含中文翻譯），再按一次進入浮窗" })
 
       vim.api.nvim_create_autocmd({ "CursorMoved", "BufLeave" }, {
         group = diagnostic_group,
