@@ -208,7 +208,7 @@ Comment.nvim 使用預設映射：`gcc` 切換目前行註解；`gc` 加上移�
 
 | 快捷鍵 | 模式 | 功能 |
 | --- | --- | --- |
-| `<Space>ti` | Normal | 開啟翻譯窗口，上格輸入、下格顯示譯文，Enter 翻譯（自動判斷方向），Normal 模式 J/K 切換輸入／輸出格，Esc 關閉 |
+| `<Space>ti` | Normal | 開啟翻譯窗口，上格輸入、下格顯示譯文，Enter 翻譯（自動判斷方向），Normal 模式 j/k 在輸入／輸出格之間移動，Esc 關閉 |
 | `<Space>te` | Normal／Visual | 中翻英，結果顯示於游標附近彈窗 |
 | `<Space>tz` | Normal／Visual | 英翻中，結果顯示於游標附近彈窗 |
 | `<Space>tse` | Normal／Visual | 中翻英，以通知顯示結果 |
