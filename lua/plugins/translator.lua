@@ -466,6 +466,7 @@ return {
         local function set_output(lines)
           if not vim.api.nvim_buf_is_valid(output_buf) then return end
           vim.bo[output_buf].modifiable = true
+          for i, line in ipairs(lines) do lines[i] = line:gsub("\r", "") end
           vim.api.nvim_buf_set_lines(output_buf, 0, -1, false, lines)
           vim.bo[output_buf].modifiable = false
         end
