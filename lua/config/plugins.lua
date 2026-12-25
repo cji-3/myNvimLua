@@ -19,6 +19,13 @@ return {
     opts = { render_modes = { "n" }, anti_conceal = { enabled = false } },
   },
 
+  -- 二進位檔 hex 檢視與編輯（ROM 等）
+  {
+    "RaafatTurki/hex.nvim",
+    cmd = { "HexDump", "HexAssemble", "HexToggle" },
+    opts = {},
+  },
+
   -- 左側檔案樹
   {
     "nvim-tree/nvim-tree.lua",
