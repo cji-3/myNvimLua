@@ -205,10 +205,11 @@ Comment.nvim 使用預設映射：`gcc` 切換目前行註解；`gc` 加上移�
 
 ## 翻譯
 
-一般翻譯可在 Normal 模式將游標放在單字上，或先選取文字；命名風格轉換需先在 Visual 模式選取文字。
+一般翻譯可在 Normal 模式將游標放在單字上，或先選取文字；也可以按 `<Space>ti` 開啟輸入窗口直接輸入文字，含中文時中翻英、純英文時英翻中。命名風格轉換需先在 Visual 模式選取文字。
 
 | 快捷鍵 | 模式 | 功能 |
 | --- | --- | --- |
+| `<Space>ti` | Normal | 開啟輸入窗口，輸入文字後按 Enter 翻譯（自動判斷方向），Esc 取消 |
 | `<Space>te` | Normal／Visual | 中翻英，結果顯示於游標附近彈窗 |
 | `<Space>tz` | Normal／Visual | 英翻中，結果顯示於游標附近彈窗 |
 | `<Space>tse` | Normal／Visual | 中翻英，以通知顯示結果 |

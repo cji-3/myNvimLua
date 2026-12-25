@@ -417,6 +417,50 @@ return {
         end)
       end
 
+      local function translate_input()
+        local width = math.min(60, math.max(20, math.floor(vim.o.columns * 0.8)))
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.bo[buf].bufhidden = "wipe"
+        local win = vim.api.nvim_open_win(buf, true, {
+          relative = "editor",
+          row = math.max(0, math.floor((vim.o.lines - 3) / 2)),
+          col = math.max(0, math.floor((vim.o.columns - width) / 2)),
+          width = width,
+          height = 1,
+          style = "minimal",
+          border = "rounded",
+          title = " 輸入要翻譯的文字（Enter 翻譯，Esc 取消） ",
+          title_pos = "center",
+        })
+        local function close_input()
+          if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
+        end
+        local function submit()
+          local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+          text = text:gsub("^%s*(.-)%s*$", "%1")
+          close_input()
+          vim.cmd("stopinsert")
+          if text == "" then return end
+          local has_chinese = vim.fn.match(text, "[一-鿿]") >= 0
+          local target_lang = has_chinese and "en" or "zh-TW"
+          vim.notify("翻譯中...", vim.log.levels.INFO, { title = "Bing 翻譯" })
+          translate_with_bing(text, target_lang, function(translated)
+            local direction = has_chinese and "中翻英" or "英翻中"
+            show_translation(translated, true, direction)
+          end)
+        end
+        vim.keymap.set("i", "<CR>", submit, { buffer = buf, silent = true, nowait = true })
+        vim.keymap.set("i", "<Esc>", function()
+          close_input()
+          vim.cmd("stopinsert")
+        end, { buffer = buf, silent = true, nowait = true })
+        vim.keymap.set("n", "<CR>", submit, { buffer = buf, silent = true, nowait = true })
+        for _, key in ipairs({ "q", "<Esc>" }) do
+          vim.keymap.set("n", key, close_input, { buffer = buf, silent = true, nowait = true })
+        end
+        vim.cmd("startinsert")
+      end
+
       local function custom_replace(target_lang, style)
         local text, range = get_source_text()
         if not text or not range then
@@ -442,6 +486,7 @@ return {
       --------------------------------------------------------------------------
       local opts = { silent = true, noremap = true }
 
+      vim.keymap.set("n", "<leader>ti", translate_input, vim.tbl_extend("force", opts, { desc = "輸入文字翻譯（自動判斷方向）" }))
       vim.keymap.set({ "n", "v" }, "<leader>te", function() translate_selection("en", true) end, vim.tbl_extend("force", opts, { desc = "中翻英 (Bing 彈窗)" }))
       vim.keymap.set({ "n", "v" }, "<leader>tz", function() translate_selection("zh-TW", true) end, vim.tbl_extend("force", opts, { desc = "英翻中 (Bing 彈窗)" }))
       vim.keymap.set({ "n", "v" }, "<leader>tse", function() translate_selection("en", false) end, vim.tbl_extend("force", opts, { desc = "中翻英 (Bing 通知)" }))
