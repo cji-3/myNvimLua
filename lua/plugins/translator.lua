@@ -485,6 +485,15 @@ return {
         vim.keymap.set("i", "<CR>", submit, { buffer = input_buf, silent = true, nowait = true })
         vim.keymap.set("i", "<Esc>", close_all, { buffer = input_buf, silent = true, nowait = true })
         vim.keymap.set("n", "<CR>", submit, { buffer = input_buf, silent = true, nowait = true })
+        vim.keymap.set("n", "J", function()
+          if vim.api.nvim_win_is_valid(output_win) then vim.api.nvim_set_current_win(output_win) end
+        end, { buffer = input_buf, silent = true, nowait = true })
+        vim.keymap.set("n", "K", function()
+          if vim.api.nvim_win_is_valid(input_win) then
+            vim.api.nvim_set_current_win(input_win)
+            vim.cmd("startinsert")
+          end
+        end, { buffer = output_buf, silent = true, nowait = true })
         for _, key in ipairs({ "q", "<Esc>" }) do
           vim.keymap.set("n", key, close_all, { buffer = input_buf, silent = true, nowait = true })
           vim.keymap.set("n", key, close_all, { buffer = output_buf, silent = true, nowait = true })
