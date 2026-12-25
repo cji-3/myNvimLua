@@ -266,7 +266,7 @@ Neovim 啟動後會自動檢查外部依賴；若有缺少，會列出名稱和�
 - **檔案導覽**：NvimTree 檔案樹與 Telescope 檔案、文字及 buffer 搜尋。
 - **編輯輔助**：nvim-cmp 補全、nvim-autopairs 括號配對、nvim-ts-autotag HTML/XML 標籤配對、mini.surround 包覆操作、mini.ai 文字物件、mini.move 區塊移動、Trouble 診斷面板、Comment.nvim 註解、Flash 快速跳轉及 vim-visual-multi 多游標編輯。
 - **介面**：Tokyo Night 主題、透明背景、絕對／相對行號、縮排導引線、Bufferline、Lualine 狀態列、Scrollbar 與診斷提示；游標及捲動畫面不使用動態動畫。
-- **Markdown 渲染**：render-markdown.nvim 在編輯器內渲染標題、表格與清單，游標所在行顯示原始文字。
+- **Markdown 渲染**：render-markdown.nvim 在編輯器內渲染標題、表格與清單，Normal 模式渲染、Insert 編輯模式顯示原始文字。
 - **翻譯**：Bing 英中翻譯、命名風格替換，以及診斷訊息自動翻譯。
 
 ## 設定檔位置
