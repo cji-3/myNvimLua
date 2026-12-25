@@ -23,6 +23,9 @@ return {
   {
     "RaafatTurki/hex.nvim",
     cmd = { "HexDump", "HexAssemble", "HexToggle" },
+    keys = {
+      { "<leader>hx", "<cmd>HexToggle<CR>", desc = "切換 hex 檢視" },
+    },
     opts = {},
   },
 

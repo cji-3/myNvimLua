@@ -51,6 +51,7 @@
 | --- | --- | --- |
 | `<C-n>` / `<Space>e` | Normal | 開啟或關閉 NvimTree 檔案樹 |
 | `<Space>ff` | Normal | Telescope 搜尋檔案 |
+| `<Space>hx` | Normal | 切換 hex 檢視（二進位檔） |
 | `<Space>fg` | Normal | Telescope 搜尋程式碼內容（Live Grep） |
 | `<Space>fb` | Normal | 搜尋已開啟的 buffer |
 | `<Space>fh` | Normal | 搜尋 Neovim 說明文件 |
