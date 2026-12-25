@@ -470,16 +470,14 @@ return {
           vim.bo[output_buf].modifiable = false
         end
         local function submit()
-          local text = table.concat(vim.api.nvim_buf_get_lines(input_buf, 0, -1, false), "
-")
+          local text = table.concat(vim.api.nvim_buf_get_lines(input_buf, 0, -1, false), "\n")
           text = text:gsub("^%s*(.-)%s*$", "%1")
           if text == "" then return end
           local has_chinese = vim.fn.match(text, "[一-鿿]") >= 0
           local target_lang = has_chinese and "en" or "zh-TW"
           set_output({ "翻譯中..." })
           translate_with_bing(text, target_lang, function(translated)
-            set_output(vim.split(translated, "
-", { plain = true }))
+            set_output(vim.split(translated, "\n", { plain = true }))
           end, function(message)
             set_output({ message })
           end)
