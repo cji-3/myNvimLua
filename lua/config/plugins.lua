@@ -16,7 +16,7 @@ return {
     "MeanderingProgrammer/render-markdown.nvim",
     ft = { "markdown" },
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
-    opts = { render_modes = { "n" } },
+    opts = { render_modes = { "n" }, anti_conceal = { enabled = false } },
   },
 
   -- 左側檔案樹
