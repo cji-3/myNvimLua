@@ -11,6 +11,14 @@ return {
     end,
   },
 
+  -- Markdown 渲染（標題、表格、清單直接在編輯器內顯示）
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    ft = { "markdown" },
+    dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+    opts = {},
+  },
+
   -- 左側檔案樹
   {
     "nvim-tree/nvim-tree.lua",
