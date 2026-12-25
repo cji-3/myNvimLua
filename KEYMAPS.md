@@ -118,7 +118,6 @@
 | 快捷鍵 | 模式 | 功能 |
 | --- | --- | --- |
 | `jk` | Insert | 返回 Normal 模式（等同 `Esc`） |
-| （自動） | Normal／Insert | 輸入法自動切換：Normal 強制英文，Insert 還原原本輸入法（需 im-select.exe） |
 | `<Space>cf` | Normal | 使用 clangd 格式化目前 buffer |
 | `<Space>z` | Normal，C/C++ | 清理游標附近多餘的 `)`／`}` |
 | `gd` | Normal，LSP 附加時 | 跳至定義 |
@@ -209,7 +208,7 @@ Comment.nvim 使用預設映射：`gcc` 切換目前行註解；`gc` 加上移�
 
 | 快捷鍵 | 模式 | 功能 |
 | --- | --- | --- |
-| `<Space>ti` | Normal | 開啟輸入窗口，輸入文字後按 Enter 翻譯（自動判斷方向），Esc 取消 |
+| `<Space>ti` | Normal | 開啟翻譯窗口，上格輸入、下格顯示譯文，Enter 翻譯（自動判斷方向），Esc 關閉 |
 | `<Space>te` | Normal／Visual | 中翻英，結果顯示於游標附近彈窗 |
 | `<Space>tz` | Normal／Visual | 英翻中，結果顯示於游標附近彈窗 |
 | `<Space>tse` | Normal／Visual | 中翻英，以通知顯示結果 |

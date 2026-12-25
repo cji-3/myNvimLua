@@ -418,45 +418,78 @@ return {
       end
 
       local function translate_input()
-        local width = math.min(60, math.max(20, math.floor(vim.o.columns * 0.8)))
-        local buf = vim.api.nvim_create_buf(false, true)
-        vim.bo[buf].bufhidden = "wipe"
-        local win = vim.api.nvim_open_win(buf, true, {
+        local width = math.min(70, math.max(30, math.floor(vim.o.columns * 0.7)))
+        local input_height = 3
+        local output_height = 5
+        local total_height = input_height + output_height + 4
+        local top = math.max(0, math.floor((vim.o.lines - total_height) / 2))
+        local left = math.max(0, math.floor((vim.o.columns - width) / 2))
+
+        local input_buf = vim.api.nvim_create_buf(false, true)
+        vim.bo[input_buf].bufhidden = "wipe"
+        local input_win = vim.api.nvim_open_win(input_buf, true, {
           relative = "editor",
-          row = math.max(0, math.floor((vim.o.lines - 3) / 2)),
-          col = math.max(0, math.floor((vim.o.columns - width) / 2)),
+          row = top,
+          col = left,
           width = width,
-          height = 1,
+          height = input_height,
           style = "minimal",
           border = "rounded",
-          title = " 輸入要翻譯的文字（Enter 翻譯，Esc 取消） ",
+          title = " 翻譯輸入（Enter 翻譯，Esc 關閉） ",
           title_pos = "center",
         })
-        local function close_input()
-          if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
+        vim.wo[input_win].wrap = true
+        vim.wo[input_win].linebreak = true
+
+        local output_buf = vim.api.nvim_create_buf(false, true)
+        vim.bo[output_buf].bufhidden = "wipe"
+        vim.bo[output_buf].modifiable = false
+        local output_win = vim.api.nvim_open_win(output_buf, false, {
+          relative = "editor",
+          row = top + input_height + 2,
+          col = left,
+          width = width,
+          height = output_height,
+          style = "minimal",
+          border = "rounded",
+          title = " 譯文 ",
+          title_pos = "center",
+        })
+        vim.wo[output_win].wrap = true
+        vim.wo[output_win].linebreak = true
+
+        local function close_all()
+          if vim.api.nvim_win_is_valid(output_win) then vim.api.nvim_win_close(output_win, true) end
+          if vim.api.nvim_win_is_valid(input_win) then vim.api.nvim_win_close(input_win, true) end
+          vim.cmd("stopinsert")
+        end
+        local function set_output(lines)
+          if not vim.api.nvim_buf_is_valid(output_buf) then return end
+          vim.bo[output_buf].modifiable = true
+          vim.api.nvim_buf_set_lines(output_buf, 0, -1, false, lines)
+          vim.bo[output_buf].modifiable = false
         end
         local function submit()
-          local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+          local text = table.concat(vim.api.nvim_buf_get_lines(input_buf, 0, -1, false), "
+")
           text = text:gsub("^%s*(.-)%s*$", "%1")
-          close_input()
-          vim.cmd("stopinsert")
           if text == "" then return end
           local has_chinese = vim.fn.match(text, "[一-鿿]") >= 0
           local target_lang = has_chinese and "en" or "zh-TW"
-          vim.notify("翻譯中...", vim.log.levels.INFO, { title = "Bing 翻譯" })
+          set_output({ "翻譯中..." })
           translate_with_bing(text, target_lang, function(translated)
-            local direction = has_chinese and "中翻英" or "英翻中"
-            show_translation(translated, true, direction)
+            set_output(vim.split(translated, "
+", { plain = true }))
+          end, function(message)
+            set_output({ message })
           end)
         end
-        vim.keymap.set("i", "<CR>", submit, { buffer = buf, silent = true, nowait = true })
-        vim.keymap.set("i", "<Esc>", function()
-          close_input()
-          vim.cmd("stopinsert")
-        end, { buffer = buf, silent = true, nowait = true })
-        vim.keymap.set("n", "<CR>", submit, { buffer = buf, silent = true, nowait = true })
+        vim.keymap.set("i", "<CR>", submit, { buffer = input_buf, silent = true, nowait = true })
+        vim.keymap.set("i", "<Esc>", close_all, { buffer = input_buf, silent = true, nowait = true })
+        vim.keymap.set("n", "<CR>", submit, { buffer = input_buf, silent = true, nowait = true })
         for _, key in ipairs({ "q", "<Esc>" }) do
-          vim.keymap.set("n", key, close_input, { buffer = buf, silent = true, nowait = true })
+          vim.keymap.set("n", key, close_all, { buffer = input_buf, silent = true, nowait = true })
+          vim.keymap.set("n", key, close_all, { buffer = output_buf, silent = true, nowait = true })
         end
         vim.cmd("startinsert")
       end
