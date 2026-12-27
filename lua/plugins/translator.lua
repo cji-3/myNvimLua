@@ -229,7 +229,7 @@ return {
               diagnostic_translations_pending[message] = nil
               diagnostic_translations[message] = translated
               show_diagnostic_translations(bufnr)
-              if diagnostic_float_open and vim.api.nvim_get_current_buf() == bufnr then
+              if diagnostic_float_open and vim.fn.mode():sub(1, 1) == "n" and vim.api.nvim_get_current_buf() == bufnr then
                 local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
                 if #vim.diagnostic.get(bufnr, { lnum = lnum }) > 0 then
                   vim.diagnostic.open_float({
@@ -270,7 +270,8 @@ return {
           local generation = diagnostic_change_generations[bufnr]
           vim.defer_fn(function()
             if vim.api.nvim_buf_is_valid(bufnr)
-                and diagnostic_change_generations[bufnr] == generation then
+                and diagnostic_change_generations[bufnr] == generation
+                and vim.fn.mode():sub(1, 1) ~= "i" then
               translate_buffer_diagnostics(bufnr)
             end
           end, 1000)
@@ -314,7 +315,7 @@ return {
               diagnostic_translations_pending[message] = nil
               diagnostic_translations[message] = translated
               show_diagnostic_translations(bufnr)
-              if diagnostic_float_open and vim.api.nvim_get_current_buf() == bufnr then
+              if diagnostic_float_open and vim.fn.mode():sub(1, 1) == "n" and vim.api.nvim_get_current_buf() == bufnr then
                 open_diagnostic_float()
               end
             end, function(error_message)
@@ -325,10 +326,19 @@ return {
         open_diagnostic_float()
       end, { silent = true, desc = "顯示目前行診斷（含中文翻譯），再按一次進入浮窗" })
 
-      vim.api.nvim_create_autocmd({ "CursorMoved", "BufLeave" }, {
+      vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "InsertEnter", "BufLeave" }, {
         group = diagnostic_group,
         callback = function()
           diagnostic_float_open = false
+        end,
+      })
+
+      vim.api.nvim_create_autocmd("InsertLeave", {
+        group = diagnostic_group,
+        callback = function(args)
+          if vim.api.nvim_buf_is_valid(args.buf) then
+            translate_buffer_diagnostics(args.buf)
+          end
         end,
       })
 
