@@ -265,7 +265,6 @@ return {
             return
           end
 
-          show_diagnostic_translations(bufnr)
           diagnostic_change_generations[bufnr] = (diagnostic_change_generations[bufnr] or 0) + 1
           local generation = diagnostic_change_generations[bufnr]
           vim.defer_fn(function()
