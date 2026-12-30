@@ -373,6 +373,11 @@ return {
     "numToStr/Comment.nvim",
     config = function()
       require("Comment").setup()
+      -- Ctrl+/ 切換註解 (終端機常把 Ctrl+/ 送成 Ctrl+_)
+      for _, key in ipairs({ "<C-/>", "<C-_>" }) do
+        vim.keymap.set("n", key, "<Plug>(comment_toggle_linewise_current)", { desc = "切換目前行註解" })
+        vim.keymap.set("x", key, "<Plug>(comment_toggle_linewise_visual)", { desc = "切換選取區域註解" })
+      end
     end
   },
 

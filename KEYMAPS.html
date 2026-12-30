@@ -452,7 +452,7 @@
       </table></div>
       <p>補全候選會忽略大小寫與標點符號比較名稱，較短的候選優先顯示。C/C++ 註解中輸入 <code>\</code> 可補全常用 Doxygen 標籤，例如 <code>\param</code>、<code>\return</code>。</p>
       <p>nvim-autopairs 會在 Insert 模式自動配對括號與引號：在配對中按 <code>&lt;BS&gt;</code> 可刪除一對，按 <code>&lt;Enter&gt;</code> 可在括號中間換行。HTML/XML 輸入開始標籤後按 <code>&gt;</code> 會補上結束標籤；編輯標籤名稱時也會同步更名。</p>
-      <p>Comment.nvim 使用預設映射：<code>gcc</code> 切換目前行註解；<code>gc</code> 加上移動命令可註解選取範圍；<code>gbc</code>／<code>gb</code> 使用區塊註解。</p>
+      <p>Comment.nvim 使用預設映射：<code>gcc</code> 切換目前行註解；<code>gc</code> 加上移動命令可註解選取範圍；<code>gbc</code>／<code>gb</code> 使用區塊註解。另外 <code>Ctrl+/</code> 在 Normal 模式切換目前行註解，Visual 模式切換選取區域註解。</p>
       <p class="note">在 C/C++ 中按 <code>&lt;Space&gt;z</code> 可清理游標附近多餘的 <code>)</code>／<code>}</code>。游標必須位於整個檔案中確定成對的 <code>()</code>／<code>{}</code> 內；若該組括號後方同一行有多出的同類右括號，會刪除距離游標最近的閉合符號，否則刪除最近的不成對右括號。每次只刪一個；掃描會考慮跨行配對並忽略註解與字串，不需要等待 clangd 診斷。</p>
     </section>
 
