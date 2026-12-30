@@ -627,6 +627,14 @@ vim.opt.splitright = true     -- 垂直分割開在右邊
 vim.opt.splitbelow = true     -- 水平分割開在下面
 vim.opt.swapfile = false      -- 不在專案資料夾產生 .swp
 
+-- 註解後換行不自動帶註解符號 (ftplugin 會重置, 用 autocmd 每次移除)
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "*",
+  callback = function()
+    vim.opt_local.formatoptions:remove({ "r", "o" })
+  end,
+})
+
 -- 在 Insert 模式下連按 jk 切換回 Normal 模式 (Esc)
 vim.keymap.set('i', 'jk', '<Esc>', { noremap = true, silent = true })
 
